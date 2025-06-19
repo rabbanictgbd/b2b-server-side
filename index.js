@@ -1,5 +1,8 @@
 const express = require ('express')
+const cors = require ('cors')
 const app = express()
+app.use(cors())
+app.use(express.json())
 const port = 3000
 require('dotenv').config();
 
@@ -18,8 +21,8 @@ const client = new MongoClient(uri);
 
 async function run() {
   try {
-    const database = client.db('gardeningDB');
-    const products = database.collection('tips');
+    const database = client.db('b2b');
+    const products = database.collection('products');
     // const ddata=database.products
 
     app.get('/products', async (req, res) => {
@@ -28,12 +31,13 @@ async function run() {
       res.send(result);
     })
 
-     app.post('/tips', async (req, res) => {
-      const tip = req.body;
-      const result = await tipsCollection.insertOne(tip);
+     app.post('/products', async (req, res) => {
+      const product = req.body;
+      const result = await products.insertOne(product);
       console.log(result)
       res.send(result);
       console.log(result)
+      console.log(product)
     })
 
     // Queries for a movie that has a title value of 'Back to the Future'
