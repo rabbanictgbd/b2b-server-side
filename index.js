@@ -31,6 +31,13 @@ async function run() {
       res.send(result);
     })
 
+    app.get('/products/:id', async (req, res) => {
+      const id=req.params.id
+      const query= {_id: new ObjectId(id)};
+      const result = await products.findOne(query);
+      res.send(result);
+    })
+
     app.post('/products', async (req, res) => {
       const product = req.body;
       const result = await products.insertOne(product);
@@ -38,6 +45,16 @@ async function run() {
       res.send(result);
       console.log(result)
       console.log(product)
+    })
+
+    app.put('/products/:id', async (req, res) => {
+      const id= req.params.id;
+      const updateData= req.body;
+      const result= await products.updateOne(
+        { _id: new ObjectId(id)},
+        { $set: updateData}
+      )
+      res.send(result)
     })
 
     app.delete('/products/:id', async (req, res) => {
