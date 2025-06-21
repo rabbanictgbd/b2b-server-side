@@ -1,5 +1,5 @@
-const express = require ('express')
-const cors = require ('cors')
+const express = require('express')
+const cors = require('cors')
 const app = express()
 app.use(cors())
 app.use(express.json())
@@ -12,7 +12,7 @@ app.get('/', (req, res) => {
 
 // app.post('add-product')
 
-const { MongoClient } = require("mongodb");
+const { MongoClient, ObjectId } = require("mongodb");
 
 // Replace the uri string with your connection string
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@akrmdb.kpdvynd.mongodb.net/?retryWrites=true&w=majority&appName=AKRMDB`;
@@ -26,12 +26,12 @@ async function run() {
     // const ddata=database.products
 
     app.get('/products', async (req, res) => {
-      const cursor =  products.find();
+      const cursor = products.find();
       const result = await cursor.toArray();
       res.send(result);
     })
 
-     app.post('/products', async (req, res) => {
+    app.post('/products', async (req, res) => {
       const product = req.body;
       const result = await products.insertOne(product);
       console.log(result)
@@ -39,6 +39,14 @@ async function run() {
       console.log(result)
       console.log(product)
     })
+
+    app.delete('/products/:id', async (req, res) => {
+      const id = req.params.id;
+      const result = await products.deleteOne({ _id: new ObjectId(id) });
+      res.send(result); // { deletedCount: 1 }
+      console.log(result)
+    });
+
 
     // Queries for a movie that has a title value of 'Back to the Future'
     // const query = { title: 'Back to the Future' };
