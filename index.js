@@ -23,6 +23,7 @@ async function run() {
   try {
     const database = client.db('b2b');
     const products = database.collection('products');
+    const carts = database.collection('carts');
     // const ddata=database.products
 
     app.get('/products', async (req, res) => {
@@ -46,6 +47,32 @@ async function run() {
       console.log(result)
       console.log(product)
     })
+    // app.post('/carts', async (req, res) => {
+    //   const cart = req.body;
+    //   const result = await carts.insertOne(cart);
+    //   console.log(result)
+    //   res.send(result);
+    //   console.log(result)
+    //   console.log(cart)
+    // })
+
+    app.post('/carts', async (req, res) => {
+  try {
+    const cart = req.body;
+    if (!cart || !cart.userEmail || !cart.productId) {
+      return res.status(400).send({ success: false, message: "Invalid cart data" });
+    }
+
+    const result = await carts.insertOne(cart);
+    console.log("Cart inserted:", result);
+
+    res.send({ success: true, insertedId: result.insertedId });
+  } catch (error) {
+    console.error("Cart insert error:", error);
+    res.status(500).send({ success: false, message: "Internal server error" });
+  }
+});
+
 
     app.put('/products/:id', async (req, res) => {
       const id= req.params.id;
