@@ -42,6 +42,7 @@ async function run() {
       const query= {_id: new ObjectId(id)};
       const result = await products.findOne(query);
       res.send(result);
+      console.log("product id", result)
     })
 
     app.get('/carts/:email', async (req, res) => {
@@ -49,6 +50,7 @@ async function run() {
       const query= {userEmail: email};
       const result = await carts.find(query).toArray();
       res.send(result);
+      console.log("filtered by email ", result)
     })
 
     app.post('/products', async (req, res) => {
@@ -100,9 +102,15 @@ async function run() {
       const id = req.params.id;
       const result = await products.deleteOne({ _id: new ObjectId(id) });
       res.send(result); // { deletedCount: 1 }
-      console.log(result)
+      console.log("product delete", result)
     });
 
+    app.delete('/carts/:id', async(req, res ) =>{
+      const id=req.params.id;
+      const result=await carts.deleteOne({_id: new ObjectId(id)})
+      res.send(result)
+      console.log("cart delete", result)
+    })
 
     // Queries for a movie that has a title value of 'Back to the Future'
     // const query = { title: 'Back to the Future' };
