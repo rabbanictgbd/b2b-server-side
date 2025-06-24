@@ -49,6 +49,13 @@ async function run() {
       res.send(result);
       console.log("product id", result)
     })
+    app.get('/my-products/:email', async (req, res) => {
+      const email=req.params.email
+      const query= {email: email};
+      const result = await products.find(query).toArray();
+      res.send(result);
+      console.log("product id", result)
+    })
     app.get('/categories/:id', async (req, res) => {
       const id=req.params.id
       const query= {category: id};
