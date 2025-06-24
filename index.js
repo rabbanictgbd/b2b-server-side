@@ -31,6 +31,11 @@ async function run() {
       const result = await cursor.toArray();
       res.send(result);
     })
+    app.get('/categories', async (req, res) => {
+      const cursor = products.find();
+      const result = await cursor.toArray();
+      res.send(result);
+    })
     app.get('/carts', async (req, res) => {
       const cursor = carts.find();
       const result = await cursor.toArray();
@@ -41,6 +46,13 @@ async function run() {
       const id=req.params.id
       const query= {_id: new ObjectId(id)};
       const result = await products.findOne(query);
+      res.send(result);
+      console.log("product id", result)
+    })
+    app.get('/categories/:id', async (req, res) => {
+      const id=req.params.id
+      const query= {category: id};
+      const result = await products.find(query).toArray();
       res.send(result);
       console.log("product id", result)
     })
