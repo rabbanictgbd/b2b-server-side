@@ -94,6 +94,7 @@ async function run() {
   let { decBy } = req.body;
 
   decBy = Number(decBy); // Ensure it's a number
+  console.log("dec",decBy)
 
   if (isNaN(decBy)) {
     return res.status(400).send({ error: 'decBy must be a number' });
