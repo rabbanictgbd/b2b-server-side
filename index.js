@@ -43,30 +43,30 @@ async function run() {
     })
 
     app.get('/products/:id', async (req, res) => {
-      const id=req.params.id
-      const query= {_id: new ObjectId(id)};
+      const id = req.params.id
+      const query = { _id: new ObjectId(id) };
       const result = await products.findOne(query);
       res.send(result);
       console.log("product id", result)
     })
     app.get('/my-products/:email', async (req, res) => {
-      const email=req.params.email
-      const query= {email: email};
+      const email = req.params.email
+      const query = { email: email };
       const result = await products.find(query).toArray();
       res.send(result);
       console.log("product id", result)
     })
     app.get('/categories/:id', async (req, res) => {
-      const id=req.params.id
-      const query= {category: id};
+      const id = req.params.id
+      const query = { category: id };
       const result = await products.find(query).toArray();
       res.send(result);
       console.log("product id", result)
     })
 
     app.get('/carts/:email', async (req, res) => {
-      const email=req.params.email
-      const query= {userEmail: email};
+      const email = req.params.email
+      const query = { userEmail: email };
       const result = await carts.find(query).toArray();
       res.send(result);
       console.log("filtered by email ", result)
@@ -89,30 +89,50 @@ async function run() {
     //   console.log(cart)
     // })
 
-    app.post('/carts', async (req, res) => {
-  try {
-    const cart = req.body;
-    if (!cart || !cart.userEmail || !cart.productId) {
-      return res.status(400).send({ success: false, message: "Invalid cart data" });
-    }
+  app.patch('/products/quantity/:id', async (req, res) => {
+  const id = req.params.id;
+  let { decBy } = req.body;
 
-    const result = await carts.insertOne(cart);
-    console.log("Cart inserted:", result);
+  decBy = Number(decBy); // Ensure it's a number
 
-    res.send({ success: true, insertedId: result.insertedId });
-  } catch (error) {
-    console.error("Cart insert error:", error);
-    res.status(500).send({ success: false, message: "Internal server error" });
+  if (isNaN(decBy)) {
+    return res.status(400).send({ error: 'decBy must be a number' });
   }
+
+  const result = await products.updateOne(
+    { _id: new ObjectId(id) },
+    { $inc: { quantity: -decBy } }
+  );
+
+  res.send(result);
+  console.log('Quantity decremented:', result);
 });
 
 
+    app.post('/carts', async (req, res) => {
+      try {
+        const cart = req.body;
+        if (!cart || !cart.userEmail || !cart.productId) {
+          return res.status(400).send({ success: false, message: "Invalid cart data" });
+        }
+
+        const result = await carts.insertOne(cart);
+        console.log("Cart inserted:", result);
+
+        res.send({ success: true, insertedId: result.insertedId });
+      } catch (error) {
+        console.error("Cart insert error:", error);
+        res.status(500).send({ success: false, message: "Internal server error" });
+      }
+    });
+
+
     app.put('/products/:id', async (req, res) => {
-      const id= req.params.id;
-      const updateData= req.body;
-      const result= await products.updateOne(
-        { _id: new ObjectId(id)},
-        { $set: updateData}
+      const id = req.params.id;
+      const updateData = req.body;
+      const result = await products.updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updateData }
       )
       res.send(result)
     })
@@ -124,9 +144,9 @@ async function run() {
       console.log("product delete", result)
     });
 
-    app.delete('/carts/:id', async(req, res ) =>{
-      const id=req.params.id;
-      const result=await carts.deleteOne({_id: new ObjectId(id)})
+    app.delete('/carts/:id', async (req, res) => {
+      const id = req.params.id;
+      const result = await carts.deleteOne({ _id: new ObjectId(id) })
       res.send(result)
       console.log("cart delete", result)
     })
